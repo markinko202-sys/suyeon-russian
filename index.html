@@ -503,27 +503,39 @@ const meanGen=(items,n)=>()=>shuffle(items).slice(0,n).map(x=>({p:`<div class="b
 const picGen=(items,n)=>()=>{const w=items.filter(e=>e.img);return shuffle(w).slice(0,n).map(x=>({p:`<div class="dr" style="width:110px;height:110px;margin:6px auto">${x.img}</div><div class="q2">What is it in Russian? <span class="zh">러시아어로 뭐예요?</span></div>`,ok:S(x.ru),bad:shuffle(uniq(w.map(y=>S(y.ru))).filter(r=>r!=S(x.ru))).slice(0,2),say:x.ru}))};
 const pairsOf=(items,n)=>shuffle(items).slice(0,n).map(x=>[x.ru,x.en+' · '+x.zh]);
 const buildOf=(items,n)=>shuffle(items.filter(x=>{const w=S(x.ru).replace(/[…?!.,]/g,'').trim().split(/\s+/);return w.length>=2&&w.length<=6})).slice(0,n).map(x=>[x.ru,x.en,x.zh]);
-const L1=byL(1),L2=byL(2),L3=byL(3),L3w=L3.filter(e=>e.img&&e.kind=='word'),L3s=L3.filter(isPhr);
+const L1=byL(1),L2=byL(2),L3=byL(3);
+const V=DICT.filter(e=>e.g=='10 verbs'),FW=DICT.filter(e=>e.l==3&&e.img&&e.kind=='word'),L1p=L1.filter(isPhr),L2s=L2.filter(e=>isPhr(e)),L3s=L3.filter(isPhr);
 const HW=[
- {id:'h1',title:'Homework 1',zh:'숙제 1',sub:'Names, nice to meet you, how are you, where you are from and where you live. About 15 minutes.',tasks:[
+ {id:'h1',title:'Homework 1',zh:'숙제 1',sub:'All phrases from lesson 1: names, nice to meet you, how are you, where you are from and live. About 20 minutes.',tasks:[
   {t:'tyvy',title:'ты or вы?',zh:'ты 또는 вы?',list:TY3},
-  {t:'mcq',title:'Listen and choose',zh:'듣고 고르기',help:'Press the speaker, then choose the meaning.',gen:listenGen(L1,6)},
-  {t:'match',title:'Match the phrases',zh:'짝 맞추기',pairs:pairsOf(L1,6)},
-  {t:'mcq',title:'How do you say it?',zh:'뭐라고 말할까요?',gen:meanGen(L1,5)},
-  {t:'build',title:'Build the phrase',zh:'문장 만들기',items:buildOf(L1,4)},
+  {t:'mcq',title:'Listen and choose (1)',zh:'듣고 고르기 (1)',help:'Press the speaker, then choose the meaning.',gen:listenGen(L1p,10)},
+  {t:'match',title:'Match the phrases (1)',zh:'짝 맞추기 (1)',pairs:pairsOf(L1p,8)},
+  {t:'mcq',title:'How do you say it? (1)',zh:'뭐라고 말할까요? (1)',gen:meanGen(L1p,10)},
+  {t:'match',title:'Match the phrases (2)',zh:'짝 맞추기 (2)',pairs:pairsOf(L1p,8)},
+  {t:'mcq',title:'Listen and choose (2)',zh:'듣고 고르기 (2)',help:'Press the speaker, then choose the meaning.',gen:listenGen(L1p,10)},
+  {t:'build',title:'Build the phrase',zh:'문장 만들기',items:buildOf(L1p,6)},
   {t:'check',n:3,title:'Say it out loud',zh:'크게 말하기',help:'Tick a box after you say each one: «Меня зовут Суён.» · «Я из Кореи.» · «Я живу в Тайланде.»'}]},
- {id:'h2',title:'Homework 2',zh:'숙제 2',sub:'Я люблю, Я хочу, questions with ты / вы, tea or coffee. About 15 minutes.',tasks:[
-  {t:'mcq',title:'Listen and choose',zh:'듣고 고르기',help:'Press the speaker, then choose the meaning.',gen:listenGen(L2,6)},
-  {t:'match',title:'Match the phrases',zh:'짝 맞추기',pairs:pairsOf(L2,6)},
-  {t:'mcq',title:'How do you say it?',zh:'뭐라고 말할까요?',gen:meanGen(L2,5)},
-  {t:'build',title:'Build the phrase',zh:'문장 만들기',items:buildOf(L2,4)},
+ {id:'h2',title:'Homework 2',zh:'숙제 2',sub:'All 10 verbs (гулять, готовить, читать, смотреть, слушать, спать, пить, есть, путешествовать, отдыхать) and Я люблю / Я хочу. About 25 minutes.',tasks:[
+  {t:'mcq',title:'What is it? (verbs)',zh:'이게 뭐예요? (동사)',help:'Look at the picture and choose the Russian verb.',gen:picGen(V,V.length)},
+  {t:'mcq',title:'Listen and choose (verbs)',zh:'듣고 고르기 (동사)',help:'Press the speaker, then choose the meaning.',gen:listenGen(V,V.length)},
+  {t:'match',title:'Match the verbs',zh:'동사 짝 맞추기',pairs:pairsOf(V,V.length)},
+  {t:'mcq',title:'How do you say it? (verbs)',zh:'뭐라고 말할까요? (동사)',gen:meanGen(V,V.length)},
+  {t:'mcq',title:'Listen and choose (sentences)',zh:'듣고 고르기 (문장)',help:'Press the speaker, then choose the meaning.',gen:listenGen(L2s,10)},
+  {t:'mcq',title:'How do you say it? (sentences)',zh:'뭐라고 말할까요? (문장)',gen:meanGen(L2s,8)},
+  {t:'match',title:'Match the sentences',zh:'문장 짝 맞추기',pairs:pairsOf(L2s,8)},
+  {t:'build',title:'Build the sentence',zh:'문장 만들기',items:buildOf(L2s,6)},
   {t:'check',n:3,title:'Say it out loud',zh:'크게 말하기',help:'Tick a box after you say each one: «Я люблю гулять.» · «Я хочу пить чай.» · «Ты любишь кофе?»'}]},
- {id:'h3',title:'Homework 3',zh:'숙제 3',sub:'16 food words, Э́то …, Я люблю́ / хочу́ + a thing, У меня́ есть, Я ем · Я пью. About 15 minutes.',tasks:[
-  {t:'mcq',title:'What is it?',zh:'이게 뭐예요?',help:'Look at the picture and choose the Russian word.',gen:picGen(L3w,6)},
-  {t:'mcq',title:'Listen and choose',zh:'듣고 고르기',help:'Press the speaker, then choose the meaning.',gen:listenGen(L3s,6)},
-  {t:'match',title:'Match the words',zh:'단어 짝 맞추기',pairs:pairsOf(L3w,6)},
-  {t:'mcq',title:'How do you say it?',zh:'뭐라고 말할까요?',gen:meanGen(L3s,5)},
-  {t:'build',title:'Build the sentence',zh:'문장 만들기',items:buildOf(L3s,4)},
+ {id:'h3',title:'Homework 3',zh:'숙제 3',sub:'All 16 food and drink words, all 10 verbs, and the sentences Э́то …, Я люблю́ / хочу́, У меня́ есть, Я ем · Я пью. About 30 minutes.',tasks:[
+  {t:'mcq',title:'What is it? (food)',zh:'이게 뭐예요? (음식)',help:'Look at the picture and choose the Russian word.',gen:picGen(FW,FW.length)},
+  {t:'mcq',title:'Listen and choose (food)',zh:'듣고 고르기 (음식)',help:'Press the speaker, then choose the meaning.',gen:listenGen(FW,FW.length)},
+  {t:'match',title:'Match the food words (1)',zh:'음식 단어 짝 맞추기 (1)',pairs:pairsOf(FW.slice(0,8),8)},
+  {t:'match',title:'Match the food words (2)',zh:'음식 단어 짝 맞추기 (2)',pairs:pairsOf(FW.slice(8),8)},
+  {t:'mcq',title:'How do you say it? (food)',zh:'뭐라고 말할까요? (음식)',gen:meanGen(FW,FW.length)},
+  {t:'mcq',title:'All words: what is it?',zh:'모든 단어: 이게 뭐예요?',help:'Food and verbs together.',gen:picGen(FW.concat(V),20)},
+  {t:'mcq',title:'All words: listen and choose',zh:'모든 단어: 듣고 고르기',help:'Press the speaker, then choose the meaning.',gen:listenGen(FW.concat(V),20)},
+  {t:'mcq',title:'Listen and choose (sentences)',zh:'듣고 고르기 (문장)',help:'Press the speaker, then choose the meaning.',gen:listenGen(L3s,10)},
+  {t:'mcq',title:'How do you say it? (sentences)',zh:'뭐라고 말할까요? (문장)',gen:meanGen(L3s,8)},
+  {t:'build',title:'Build the sentence',zh:'문장 만들기',items:buildOf(L3s,6)},
   {t:'check',n:3,title:'Say it out loud',zh:'크게 말하기',help:'Tick a box after you say each one: «Э́то суп.» · «У меня́ есть хлеб.» · «Я пью чай.»'}]}
 ];
 function drawHw(){
